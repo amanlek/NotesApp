@@ -17,6 +17,23 @@ const Paste = () => {
   function handleDel(pasteId) {
     dispatch(removeFromPaste(pasteId));
   }
+
+  function handleShare(paste) {
+  const shareUrl = `${window.location.origin}/paste/${paste?._id}`;
+  if (navigator.share) {
+    navigator.share({
+      // title: paste.title,
+      text: paste.content.slice(0, 100) + "Check this out!!!",
+      url: shareUrl,
+    })
+    .then(() => toast.success("Shared successfully!"))
+    .catch(() => toast.error("Share cancelled"));
+  } else {
+    navigator.clipboard.writeText(shareUrl);
+    toast.success("Link copied to clipboard!");
+  }
+}
+
   
 
   return (
@@ -53,7 +70,7 @@ const Paste = () => {
                       <button onClick = {()=> {navigator.clipboard.writeText(paste?.content), toast.success("Copied to clipboard")}}>
                         Copy
                       </button>
-                      <button>
+                      <button onClick={() => handleShare(paste)}>
                         Share
                       </button>
                     </div>
@@ -65,7 +82,7 @@ const Paste = () => {
                 )
               }
             )
-            
+
           }
         </div>
     </div>
